@@ -136,6 +136,26 @@ h1{max-width:none}
 .links a:hover{transform:translateY(-1px)}
 .links svg{width:18px;height:18px;fill:currentColor}
 @media (max-width:760px){.grid3,.grid4,.road{grid-template-columns:1fr}.oracle{grid-template-columns:1fr}.oracle .arrow{transform:rotate(90deg);justify-self:center}}
+
+.org{position:relative;margin-top:8px}
+.o-row{display:flex;justify-content:center}
+.ocard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;opacity:0;transform:translateY(8px);transition:opacity .5s var(--ease),transform .5s var(--ease),border-color .4s,box-shadow .4s;transition-delay:calc(var(--i)*60ms)}
+.ocard strong{display:block;font-size:.95rem}
+.ocard span{display:block;color:var(--ink-2);font-size:.85rem;line-height:1.4}
+.ocard.me{background:var(--ink);border-color:var(--ink);text-align:center;margin-top:0}
+.ocard.me strong,.ocard.me span{color:#fff}
+.ocard.lead{text-align:center;border-color:var(--ink);border-width:1.5px}
+.o-v{width:2px;height:22px;background:var(--ink);margin:0 auto;transform:scaleY(0);transform-origin:top;transition:transform .4s var(--ease);transition-delay:calc(var(--i)*60ms)}
+.o-v.short{height:16px}
+.o-bar{height:2px;background:var(--ink);margin:0 12.5%;transform:scaleX(0);transition:transform .6s var(--ease);transition-delay:calc(var(--i)*60ms)}
+.o-depts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dept h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);text-align:center;margin:6px 0 0;opacity:0;transition:opacity .5s var(--ease);transition-delay:calc(var(--i)*60ms)}
+.org.go .ocard,.org.go .dept h3{opacity:1;transform:none}
+.org.go .o-v{transform:scaleY(1)}
+.org.go .o-bar{transform:scaleX(1)}
+.ocard.busy{border-color:var(--accent);box-shadow:0 8px 20px -12px rgba(28,79,214,.6);transition-delay:0s}
+@media (max-width:760px){.o-depts{grid-template-columns:1fr}.o-bar{display:none}}
+@media (prefers-reduced-motion:reduce){.ocard,.dept h3{opacity:1;transform:none}.o-v,.o-bar{transform:none}}
 </style>
 </head>
 <body>
@@ -149,11 +169,20 @@ h1{max-width:none}
 <section class="wrap" aria-labelledby="s1">
   <h2 id="s1">How I structured the build and directed the agents</h2>
   <p class="lede firm">I built a small firm of AI agents. Each agent had one role, and I ran the firm: I planned the work, gave out the tasks and approved every result.</p>
-  <div class="agents">
-    <span class="chip me">Me: plan + contracts</span><svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
-    <div class="flow"><span class="chip">requirements</span><span class="chip">backend</span><span class="chip">live updates</span><span class="chip">screens</span><span class="chip">map + video</span><span class="chip">test oracle</span><span class="chip">browser tests</span><span class="chip">security</span></div>
-    <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg><span class="chip me">Me: review + approve</span>
+  <div class="org" id="org">
+  <div class="o-row"><div class="ocard me" style="--i:0"><strong>Me, Sarvesh · Director</strong><span>sets goals, approves every result</span></div></div>
+  <div class="o-v" style="--i:1"></div>
+  <div class="o-row"><div class="ocard lead" style="--i:2"><strong>Team lead agent</strong><span>splits work, assigns tasks, checks every handoff</span></div></div>
+  <div class="o-v" style="--i:3"></div>
+  <div class="o-bar" style="--i:4"></div>
+  <div class="o-depts">
+    <div class="dept"><div class="o-v short" style="--i:5"></div><h3 style="--i:5">Plan and govern</h3><div class="ocard" style="--i:6"><strong>Product analyst</strong><span>turns the brief into journeys and acceptance criteria</span></div><div class="ocard" style="--i:7"><strong>Architect</strong><span>owns contracts, freshness rules, decisions</span></div><div class="ocard" style="--i:8"><strong>Token governor</strong><span>keeps context and cost small</span></div><div class="ocard" style="--i:9"><strong>Skills caretaker</strong><span>maintains the agents' skills</span></div></div>
+    <div class="dept"><div class="o-v short" style="--i:10"></div><h3 style="--i:10">Build</h3><div class="ocard" style="--i:11"><strong>Backend engineer</strong><span>incidents, invites, event log, access</span></div><div class="ocard" style="--i:12"><strong>Realtime engineer</strong><span>live updates, order, reconnects</span></div><div class="ocard" style="--i:13"><strong>Frontend engineer</strong><span>screens and user journeys</span></div><div class="ocard" style="--i:14"><strong>Map and media engineer</strong><span>map positions, drone video</span></div><div class="ocard" style="--i:15"><strong>DevOps engineer</strong><span>setup, scripts, test environments</span></div></div>
+    <div class="dept"><div class="o-v short" style="--i:16"></div><h3 style="--i:16">Quality</h3><div class="ocard" style="--i:17"><strong>QA architect</strong><span>defines what correct means, independently</span></div><div class="ocard" style="--i:18"><strong>Browser test engineer</strong><span>black-box tests in real browsers</span></div><div class="ocard" style="--i:19"><strong>Chaos and mutation engineer</strong><span>plants realistic, switchable bugs</span></div></div>
+    <div class="dept"><div class="o-v short" style="--i:20"></div><h3 style="--i:20">Review and docs</h3><div class="ocard" style="--i:21"><strong>Security reviewer</strong><span>access, tokens, record integrity</span></div><div class="ocard" style="--i:22"><strong>Integration reviewer</strong><span>checks parts fit before merge</span></div><div class="ocard" style="--i:23"><strong>Documentation editor</strong><span>docs that match verified behaviour</span></div></div>
   </div>
+</div>
+  <p class="caption">Each agent had one role, its own files and a written handoff. Work flowed down as tasks and back up as tested results.</p>
   <p class="sub2">Skills I gave the agents</p>
   <div class="grid4">
     <div class="tile"><strong>prior-art-check</strong><span>reuse before writing</span></div>
@@ -349,6 +378,23 @@ h1{max-width:none}
   if (!reduce) requestAnimationFrame(frame);
   else { btn.addEventListener('click', () => { if (fault) setTimeout(() => fault && setState('b-stale','Stale','No update: <strong>Stale</strong>.'), 2000); }); }
 
+
+  const org = document.getElementById('org');
+  const workers = [...org.querySelectorAll('.dept .ocard')];
+  const lead = org.querySelector('.ocard.lead');
+  const go = () => {
+    org.classList.add('go');
+    if (reduce) return;
+    let k = 0;
+    setInterval(() => {
+      workers.forEach(w => w.classList.remove('busy'));
+      lead.classList.toggle('busy', k % 2 === 0);
+      workers[(k * 5) % workers.length].classList.add('busy');
+      k++;
+    }, 1200);
+  };
+  if (reduce) org.classList.add('go');
+  else new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting){ go(); o.disconnect(); } }), {threshold:.15}).observe(org);
   const tb = document.getElementById('bugs');
   if (reduce || tb.getBoundingClientRect().top < innerHeight) return;
   tb.classList.add('pre');
