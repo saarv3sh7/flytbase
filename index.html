@@ -156,6 +156,10 @@ h1{max-width:none}
 .ocard.busy{border-color:var(--accent);box-shadow:0 8px 20px -12px rgba(28,79,214,.6);transition-delay:0s}
 @media (max-width:760px){.o-depts{grid-template-columns:1fr}.o-bar{display:none}}
 @media (prefers-reduced-motion:reduce){.ocard,.dept h3{opacity:1;transform:none}.o-v,.o-bar{transform:none}}
+.chip.y{color:var(--live);background:var(--live-bg);border-color:#9cc8b0}
+.chip.p{color:var(--delayed);background:var(--delayed-bg);border-color:#e3c27a}
+.chip.n{color:var(--off);background:#fff}
+em.lv{margin-left:auto;font-style:normal;font-size:.78rem;font-weight:700;color:var(--ink-2);background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
 </style>
 </head>
 <body>
@@ -248,15 +252,23 @@ h1{max-width:none}
     <div class="tile eq"><strong>Match = pass</strong><span>evidence saved for every run</span></div>
   </div>
   <p class="caption">Tests never read product code or bug switches; a guard blocks it.</p>
+  <p class="sub2">The hard areas, and my answer</p>
+  <div class="grid4">
+    <div class="tile"><strong>Map</strong><span>3D canvas, nothing to query → hidden mirror of every drawn drone, checked against the simulator</span></div>
+    <div class="tile"><strong>Video</strong><span>a frozen picture looks normal → Live only while frames advance</span></div>
+    <div class="tile"><strong>Live data</strong><span>old looks like new → tests time every update and expect the right label</span></div>
+    <div class="tile"><strong>Multi-user</strong><span>late, twice or never → one browser per person, checked exactly once</span></div>
+  </div>
 </section>
 
 <section class="wrap" aria-labelledby="s4">
   <h2 id="s4">Levels and categories covered</h2>
   <div class="grid3">
-    <div class="tile"><span class="tag">L1</span><strong>Screens and journeys</strong><div class="chips"><span class="chip">create</span><span class="chip">join</span><span class="chip">close</span></div></div>
-    <div class="tile"><span class="tag">L2</span><strong>Map, video, live data</strong><div class="chips"><span class="chip">position</span><span class="chip">identity</span><span class="chip">video freshness</span><span class="chip">telemetry</span></div></div>
-    <div class="tile"><span class="tag">L3</span><strong>Many users, hard cases</strong><div class="chips"><span class="chip">multi-user</span><span class="chip">late join</span><span class="chip">access</span><span class="chip">privacy</span><span class="chip">weak network</span></div></div>
+    <div class="tile"><span class="tag">L1</span><div class="chips"><span class="chip y">Functional UI</span><span class="chip y">End-to-end workflow</span><span class="chip y">Responsive UI</span><span class="chip p">Visual UI</span></div></div>
+    <div class="tile"><span class="tag">L2</span><div class="chips"><span class="chip y">API and data</span><span class="chip y">Map and geospatial</span><span class="chip y">Video and media</span><span class="chip y">Telemetry</span></div></div>
+    <div class="tile"><span class="tag">L3</span><div class="chips"><span class="chip y">Real-time and multi-user</span><span class="chip y">State and persistence</span><span class="chip y">Network and recovery</span><span class="chip y">Security and permissions</span><span class="chip y">Audit and history</span><span class="chip p">Performance</span><span class="chip n">Long-running use</span><span class="chip n">Usability</span><span class="chip n">Accessibility</span></div></div>
   </div>
+  <div class="chips" style="margin-top:10px"><span class="chip y">covered</span><span class="chip p">partly</span><span class="chip n">not covered</span></div>
   <p class="sub2">Faults injected</p>
   <div class="chips"><span class="chip">frozen video</span><span class="chip">stutter</span><span class="chip">socket delay</span><span class="chip">dropped data</span><span class="chip">disconnects</span><span class="chip">simulator offline</span><span class="chip">offline phone</span><span class="chip">slow network</span></div>
 </section>
@@ -266,15 +278,15 @@ h1{max-width:none}
   <div class="loop">
     <div class="box"><strong>Plant a bug</strong><span>hidden switch</span></div><svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
     <div class="box"><strong>Same tests</strong><span>unchanged</span></div><svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
-    <div class="box"><strong>Caught</strong><span>6 of 6</span></div>
+    <div class="box"><strong>Caught</strong><span>6 of 6, no false alarms</span></div>
   </div>
   <ul class="bugs" id="bugs">
-    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Stale data shown as Live</li>
-    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Private message leaked</li>
-    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Closed incident still open</li>
-    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Drones in the wrong place</li>
-    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Late joiner misses notes</li>
-    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Frozen video shown as Live</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Stale data shown as Live <em class="lv">L2</em></li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Private message leaked <em class="lv">L3</em></li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Closed incident still open <em class="lv">L1 · L3</em></li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Drones in the wrong place <em class="lv">L2</em></li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Late joiner misses notes <em class="lv">L3</em></li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Frozen video shown as Live <em class="lv">L2</em></li>
   </ul>
 </section>
 
