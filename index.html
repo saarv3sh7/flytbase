@@ -129,6 +129,7 @@ h1{max-width:none}
 .road{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:r}
 .road li{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 16px 16px 16px}
 .road li::before{counter-increment:r;content:"Step " counter(r);display:block;font-weight:700;font-size:.8rem;color:var(--accent);margin-bottom:4px}
+.lede.firm{font-size:1.1rem;margin:0 0 20px;color:var(--ink)}
 .summary{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-top:24px;max-width:none;font-size:1.02rem}
 .links{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
 .links a{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 14px;transition:transform .2s var(--ease)}
@@ -147,6 +148,7 @@ h1{max-width:none}
 
 <section class="wrap" aria-labelledby="s1">
   <h2 id="s1">How I structured the build and directed the agents</h2>
+  <p class="lede firm">I built a small firm of AI agents. Each agent had one role, and I ran the firm: I planned the work, gave out the tasks and approved every result.</p>
   <div class="agents">
     <span class="chip me">Me: plan + contracts</span><svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
     <div class="flow"><span class="chip">requirements</span><span class="chip">backend</span><span class="chip">live updates</span><span class="chip">screens</span><span class="chip">map + video</span><span class="chip">test oracle</span><span class="chip">browser tests</span><span class="chip">security</span></div>
