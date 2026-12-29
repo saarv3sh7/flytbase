@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Incident Response: the design at a glance</title>
+<meta name="description" content="A one-page visual overview of Sarvesh Yeutkar's Live Incident Response prototype and its browser testing system.">
+<style>
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("assets/fonts/instrument-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("assets/fonts/instrument-sans-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  --paper:#f6f4ef; --ink:#1d2321; --ink-2:#4a524f; --line:#d9d5cb; --panel:#ffffff;
+  --live:#1f7a4d; --live-bg:#e3f1e8; --delayed:#9a6200; --delayed-bg:#fbefd6;
+  --stale:#b23a2e; --stale-bg:#f8e2de; --off:#5b6360; --off-bg:#e8e8e5; --accent:#1c4fd6;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box}
+html{background:var(--paper);color:var(--ink);font:17px/1.6 "Instrument Sans",ui-sans-serif,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0}
+::selection{background:#c9d8ff}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:24px}
+header{padding-block:72px 32px}
+h1{font-size:clamp(2.1rem,5vw,3.6rem);line-height:1.08;letter-spacing:-.03em;margin:0 0 20px;max-width:18ch;text-wrap:balance}
+.lede{font-size:1.2rem;color:var(--ink-2);max-width:60ch;margin:0}
+.note{font-size:.9rem;color:var(--ink-2);margin-top:16px}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.15;margin:0 0 12px;text-wrap:balance}
+section{padding-block:56px;border-top:1px solid var(--line)}
+p{max-width:65ch}
+
+/* ---- the live picture ---- */
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 32px -18px rgba(29,35,33,.35)}
+.stage svg{width:100%;height:auto;display:block}
+.stage svg.vert{display:none}
+.node rect{fill:#fff;stroke:var(--ink);stroke-width:1.5}
+.node text{font:600 15px "Instrument Sans",sans-serif;fill:var(--ink)}
+.node .sub{font-weight:400;font-size:12.5px;fill:var(--ink-2)}
+.wire{stroke:var(--line);stroke-width:2.5;fill:none}
+.dot{fill:var(--live);transition:fill .4s}
+.stage.fault .dot{fill:var(--stale)}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:16px}
+button{font:600 15px "Instrument Sans",sans-serif;border:1.5px solid var(--ink);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;cursor:pointer;transition:transform .2s var(--ease),background .2s}
+button:hover{transform:translateY(-1px)}
+button.ghost{background:#fff;color:var(--ink)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.badge{font:600 13px "Instrument Sans",sans-serif;padding:4px 10px;border-radius:999px;font-variant-numeric:tabular-nums}
+.b-live{color:var(--live);background:var(--live-bg)}
+.b-delayed{color:var(--delayed);background:var(--delayed-bg)}
+.b-stale{color:var(--stale);background:var(--stale-bg)}
+.b-off{color:var(--off);background:var(--off-bg)}
+.badge-state{transition:color .4s,background .4s}
+.caption{font-size:.95rem;color:var(--ink-2);margin:12px 0 0}
+
+/* ---- freshness ladder ---- */
+.ladder{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:24px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.step{padding:18px 16px;border-right:1px solid var(--line)}
+.step:last-child{border-right:0}
+.step .badge{display:inline-block;margin-bottom:8px}
+.step p{margin:0;font-size:.93rem;color:var(--ink-2)}
+
+/* ---- test loop ---- */
+.loop{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:stretch;gap:12px;margin:28px 0}
+.loop .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.loop .box strong{display:block;font-size:1.05rem;margin-bottom:4px}
+.loop .box span{color:var(--ink-2);font-size:.93rem}
+.arrow{width:40px;height:16px;align-self:center}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:.95rem}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.85rem;color:var(--ink-2);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.caught{color:var(--live);font-weight:600;white-space:nowrap}
+tbody.pre tr{opacity:0;transform:translateY(6px)}
+tbody tr{transition:opacity .5s var(--ease),transform .5s var(--ease)}
+
+/* ---- agents ---- */
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:.93rem}
+.chip.me{background:var(--ink);color:#fff;border-color:var(--ink)}
+ul.plain{padding-left:1.2em;max-width:65ch}
+ul.plain li{margin:6px 0}
+.facts{display:flex;flex-wrap:wrap;gap:32px;margin-top:20px}
+.fact strong{display:block;font-size:1.7rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.fact span{color:var(--ink-2);font-size:.93rem}
+footer{padding-block:40px 64px;border-top:1px solid var(--line);color:var(--ink-2);font-size:.9rem}
+
+@media (max-width:760px){
+  header{padding-block:48px 24px}
+  .stage svg.horiz{display:none}
+  .stage svg.vert{display:block;max-width:360px;margin:0 auto}
+  .ladder{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line)}
+  .step:last-child{border-bottom:0}
+  .loop{grid-template-columns:1fr}
+  .arrow{transform:rotate(90deg);justify-self:center}
+  .badges{margin-left:0}
+  th:nth-child(3),td:nth-child(3){display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important}
+  tbody.pre tr{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <h1>Everyone at an incident, looking at the same live picture.</h1>
+  <p class="lede">I built a web app on the FlytBase starter kit that shares drones, video, people, map notes and messages with everyone invited to an incident. It shows how fresh every value is, so nobody acts on old data by mistake. I also built a test system that checks the app the way a person sees it.</p>
+  <p class="note">By Sarvesh Yeutkar · Simulated data, assignment prototype · Not a certified emergency system</p>
+</header>
+
+<main>
+<section class="wrap" aria-labelledby="s-picture">
+  <h2 id="s-picture">How the live picture moves</h2>
+  <p>Simulated drones send updates to my server. The server records each change and sends it straight to every person in the incident: a commander on a laptop, a responder on a phone.</p>
+  <div class="stage" id="stage">
+    <svg class="horiz" viewBox="0 0 960 300" role="img" aria-label="Drones send data to the incident server, which sends it to a laptop and a phone">
+      <path id="w1" class="wire" d="M190 150 C 280 150, 300 150, 390 150"/>
+      <path id="w2" class="wire" d="M570 150 C 650 150, 660 80, 760 80"/>
+      <path id="w3" class="wire" d="M570 150 C 650 150, 660 220, 760 220"/>
+      <g class="node"><rect x="20" y="110" width="170" height="80" rx="12"/><text x="40" y="145">Drones</text><text class="sub" x="40" y="168">position and video</text></g>
+      <g class="node"><rect x="390" y="100" width="180" height="100" rx="12"/><text x="410" y="138">Incident server</text><text class="sub" x="410" y="160">records every change</text><text class="sub" x="410" y="178">in a sealed log</text></g>
+      <g class="node"><rect x="760" y="44" width="170" height="72" rx="12"/><text x="780" y="76">Commander</text><text class="sub" x="780" y="98">laptop</text></g>
+      <g class="node"><rect x="760" y="184" width="170" height="72" rx="12"/><text x="780" y="216">Responder</text><text class="sub" x="780" y="238">phone</text></g>
+      <g id="dots"></g>
+    </svg>
+    <svg class="vert" viewBox="0 0 360 470" role="img" aria-label="Drones send data to the incident server, which sends it to a laptop and a phone">
+      <path id="v1" class="wire" d="M180 92 L180 180"/>
+      <path id="v2" class="wire" d="M180 270 C 180 320, 92 320, 92 370"/>
+      <path id="v3" class="wire" d="M180 270 C 180 320, 268 320, 268 370"/>
+      <g class="node"><rect x="95" y="20" width="170" height="72" rx="12"/><text x="115" y="52">Drones</text><text class="sub" x="115" y="74">position and video</text></g>
+      <g class="node"><rect x="85" y="180" width="190" height="90" rx="12"/><text x="105" y="214">Incident server</text><text class="sub" x="105" y="236">records every change</text><text class="sub" x="105" y="254">in a sealed log</text></g>
+      <g class="node"><rect x="12" y="370" width="160" height="72" rx="12"/><text x="30" y="402">Commander</text><text class="sub" x="30" y="424">laptop</text></g>
+      <g class="node"><rect x="188" y="370" width="160" height="72" rx="12"/><text x="206" y="402">Responder</text><text class="sub" x="206" y="424">phone</text></g>
+      <g id="vdots"></g>
+    </svg>
+    <div class="controls">
+      <button id="fault" aria-pressed="false">Cut the drone's signal</button>
+      <div class="badges" aria-live="polite">
+        <span class="badge badge-state b-live" id="state">Drone 2 · Live</span>
+      </div>
+    </div>
+    <p class="caption" id="cap">Data is flowing. Both screens say <strong>Live</strong>.</p>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="s-fresh">
+  <h2 id="s-fresh">Every value says how old it is</h2>
+  <p>A frozen video or a drone that stopped reporting can look perfectly normal. So every live value carries one of five labels, worked out from one shared table of time limits.</p>
+  <div class="ladder">
+    <div class="step"><span class="badge b-live">Live</span><p>Fresh and on time.</p></div>
+    <div class="step"><span class="badge b-delayed">Delayed</span><p>Arriving, but late (over 0.75 s).</p></div>
+    <div class="step"><span class="badge b-stale">Stale</span><p>No new update for too long (e.g. 2 s for position).</p></div>
+    <div class="step"><span class="badge b-off">Disconnected</span><p>The drone or my own connection is gone.</p></div>
+    <div class="step"><span class="badge b-off">Unavailable</span><p>This value was never available.</p></div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="s-test">
+  <h2 id="s-test">How I know it works</h2>
+  <p>My tests open real browser windows, a desktop and a phone, and act as different people. They judge only what a person can see. The right answer comes from outside the app, so the app cannot grade its own homework.</p>
+  <div class="loop">
+    <div class="box"><strong>Plant a bug</strong><span>Switched on with one hidden setting the tests cannot read.</span></div>
+    <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
+    <div class="box"><strong>Run the same tests</strong><span>Unchanged, as a user would see it.</span></div>
+    <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
+    <div class="box"><strong>Caught, with evidence</strong><span>Each run saves logs, timings and a summary.</span></div>
+  </div>
+  <table>
+    <thead><tr><th>Bug I planted</th><th>Result</th><th>What a user would have seen</th></tr></thead>
+    <tbody id="bugs">
+      <tr><td>Stale data labelled Live</td><td class="caught">Caught</td><td>A stopped drone still says Live</td></tr>
+      <tr><td>Private message leak</td><td class="caught">Caught</td><td>A direct message shown to others</td></tr>
+      <tr><td>Closed incident still open</td><td class="caught">Caught</td><td>An old invite link still lets people in</td></tr>
+      <tr><td>Drones in the wrong place</td><td class="caught">Caught</td><td>Latitude and longitude swapped on the map</td></tr>
+      <tr><td>Late joiner misses notes</td><td class="caught">Caught</td><td>Map notes made earlier are missing</td></tr>
+      <tr><td>Frozen video labelled Live</td><td class="caught">Caught</td><td>A stuck picture looks current</td></tr>
+    </tbody>
+  </table>
+  <div class="facts">
+    <div class="fact"><strong>6 of 6</strong><span>planted bugs caught</span></div>
+    <div class="fact"><strong>344</strong><span>unit tests passing</span></div>
+    <div class="fact"><strong>9 of 10</strong><span>weak-network tests passing</span></div>
+  </div>
+</section>
+
+<section class="wrap" aria-labelledby="s-agents">
+  <h2 id="s-agents">How I built it with AI agents</h2>
+  <p>I used Claude Code with Claude Opus 5.5 agents. I split the work into small, clearly defined tasks, agreed the data contracts first so the agents could work in parallel, and checked every result myself before it was saved.</p>
+  <div class="flow" aria-label="Task order">
+    <span class="chip me">Me: plan and contracts</span><span class="chip">backend</span><span class="chip">live updates</span><span class="chip">screens</span><span class="chip">map and video</span><span class="chip">independent tests</span><span class="chip">security review</span><span class="chip me">Me: review and approve</span>
+  </div>
+  <ul class="plain">
+    <li>I gave the agents skills with my rules: reuse existing code before writing new code, and make the smallest change that fully works.</li>
+    <li>The tests were written separately from the features, so they check meaning, not the code's own assumptions.</li>
+  </ul>
+</section>
+
+<section class="wrap" aria-labelledby="s-next">
+  <h2 id="s-next">What is not done yet</h2>
+  <ul class="plain">
+    <li>On a very slow (GPRS) phone link, the "incident closed" message arrives late. Next step: give incident events their own priority channel.</li>
+    <li>Not yet tested on a real phone, and the starter kit's own control panel is still open.</li>
+  </ul>
+</section>
+</main>
+
+<footer class="wrap">Sarvesh Yeutkar · Live Incident Response prototype for the FlytBase assignment · All data simulated.</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const narrow = matchMedia('(max-width: 760px)');
+  let dotsG, paths;
+  function pick(){
+    dotsG = document.getElementById(narrow.matches ? 'vdots' : 'dots');
+    paths = (narrow.matches ? ['v1','v2','v3'] : ['w1','w2','w3']).map(id => document.getElementById(id));
+    dots.forEach(d => d.c.remove()); dots = [];
+  }
+  const stage = document.getElementById('stage');
+  const btn = document.getElementById('fault');
+  const state = document.getElementById('state');
+  const cap = document.getElementById('cap');
+  let fault = false, faultAt = 0, dots = [], last = performance.now(), spawnT = 0;
+  pick(); narrow.addEventListener('change', pick);
+
+  function spawn(){
+    const c = document.createElementNS(svgNS,'circle');
+    c.setAttribute('r','6'); c.setAttribute('class','dot'); dotsG.appendChild(c);
+    dots.push({c, leg:0, t:0, branch: Math.random()<.5 ? 1 : 2});
+  }
+  function setState(cls, label, text){
+    state.className = 'badge badge-state ' + cls; state.textContent = 'Drone 2 · ' + label; cap.innerHTML = text;
+  }
+  function frame(now){
+    const dt = Math.min(64, now - last) / 1000; last = now;
+    spawnT += dt;
+    if (!fault && spawnT > .45){ spawnT = 0; spawn(); }
+    dots = dots.filter(d => {
+      d.t += dt * 1.1;
+      if (d.t >= 1){ if (d.leg === 0){ d.leg = 1; d.t = 0; } else { d.c.remove(); return false; } }
+      const p = d.leg === 0 ? paths[0] : paths[d.branch];
+      const pt = p.getPointAtLength(p.getTotalLength() * d.t);
+      d.c.setAttribute('cx', pt.x); d.c.setAttribute('cy', pt.y);
+      return true;
+    });
+    if (fault){
+      const age = (now - faultAt) / 1000;
+      if (age > 10) setState('b-off','Disconnected','No word from the drone for 10 s. Both screens say <strong>Disconnected</strong>: nobody is misled.');
+      else if (age > 2) setState('b-stale','Stale · ' + age.toFixed(0) + ' s old','No new data for over 2 s. Both screens say <strong>Stale</strong> and show its age.');
+    }
+    requestAnimationFrame(frame);
+  }
+  btn.addEventListener('click', () => {
+    fault = !fault; btn.setAttribute('aria-pressed', fault);
+    stage.classList.toggle('fault', fault);
+    if (fault){ faultAt = performance.now(); btn.textContent = 'Restore the signal'; btn.classList.add('ghost');
+      setState('b-live','Live','Signal cut. Watch the label: it will not pretend the old data is current.'); }
+    else { btn.textContent = "Cut the drone's signal"; btn.classList.remove('ghost');
+      setState('b-live','Live','Data is flowing again. Both screens say <strong>Live</strong>.'); }
+  });
+  if (!reduce) requestAnimationFrame(frame);
+  else { btn.addEventListener('click', () => { if (fault) setTimeout(() => fault && setState('b-stale','Stale','No new data. Both screens say <strong>Stale</strong>.'), 2000); }); }
+
+  const tb = document.getElementById('bugs');
+  if (reduce || tb.getBoundingClientRect().top < innerHeight) return;
+  tb.classList.add('pre');
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting){ [...tb.rows].forEach((r,i) => r.style.transitionDelay = (i*120)+'ms'); tb.classList.remove('pre'); io.disconnect(); }
+  }), {threshold:.3});
+  io.observe(tb);
+})();
+</script>
+</body>
+</html>
