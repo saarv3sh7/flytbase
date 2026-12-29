@@ -73,6 +73,15 @@ td.caught{color:var(--live);font-weight:600;white-space:nowrap}
 tbody.pre tr{opacity:0;transform:translateY(6px)}
 tbody tr{transition:opacity .5s var(--ease),transform .5s var(--ease)}
 
+ul.bugs{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+ul.bugs li{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:600;font-size:.95rem}
+ul.bugs svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--live);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;background:var(--live-bg);border-radius:50%;padding:2px}
+ul.bugs.pre li{opacity:0;transform:translateY(6px)}
+ul.bugs li{transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.agents{display:grid;grid-template-columns:auto auto 1fr auto auto;align-items:center;gap:12px;margin-top:20px}
+.agents .chip.me{white-space:nowrap}
+.agents .flow{margin:0;gap:6px;justify-content:center;border:1.5px dashed var(--line);border-radius:16px;padding:10px}
+.agents .flow .chip{font-size:.9rem;padding:5px 12px}
 /* ---- agents ---- */
 .flow{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;font-size:.93rem}
@@ -94,25 +103,26 @@ footer{padding-block:40px 64px;border-top:1px solid var(--line);color:var(--ink-
   .loop{grid-template-columns:1fr}
   .arrow{transform:rotate(90deg);justify-self:center}
   .badges{margin-left:0}
-  th:nth-child(3),td:nth-child(3){display:none}
+  ul.bugs{grid-template-columns:1fr}
+  .agents{grid-template-columns:1fr;justify-items:start}
+  .agents .arrow{transform:rotate(90deg);align-self:flex-start;margin-left:20px}
 }
 @media (prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important}
-  tbody.pre tr{opacity:1;transform:none}
+  ul.bugs.pre li{opacity:1;transform:none}
 }
 </style>
 </head>
 <body>
 <header class="wrap">
-  <h1>Everyone at an incident, looking at the same live picture.</h1>
-  <p class="lede">I built a web app on the FlytBase starter kit that shares drones, video, people, map notes and messages with everyone invited to an incident. It shows how fresh every value is, so nobody acts on old data by mistake. I also built a test system that checks the app the way a person sees it.</p>
-  <p class="note">By Sarvesh Yeutkar · Simulated data, assignment prototype · Not a certified emergency system</p>
+  <h1>One live picture for everyone at an incident.</h1>
+  <p class="lede">Drones, video, people, map notes and messages, shared live, and honest about how fresh each value is.</p>
+  <p class="note">Sarvesh Yeutkar · Built on the FlytBase starter kit · Simulated data</p>
 </header>
 
 <main>
 <section class="wrap" aria-labelledby="s-picture">
-  <h2 id="s-picture">How the live picture moves</h2>
-  <p>Simulated drones send updates to my server. The server records each change and sends it straight to every person in the incident: a commander on a laptop, a responder on a phone.</p>
+  <h2 id="s-picture">How it flows</h2>
   <div class="stage" id="stage">
     <svg class="horiz" viewBox="0 0 960 300" role="img" aria-label="Drones send data to the incident server, which sends it to a laptop and a phone">
       <path id="w1" class="wire" d="M190 150 C 280 150, 300 150, 390 150"/>
@@ -136,76 +146,61 @@ footer{padding-block:40px 64px;border-top:1px solid var(--line);color:var(--ink-
     </svg>
     <div class="controls">
       <button id="fault" aria-pressed="false">Cut the drone's signal</button>
-      <div class="badges" aria-live="polite">
-        <span class="badge badge-state b-live" id="state">Drone 2 · Live</span>
-      </div>
+      <div class="badges" aria-live="polite"><span class="badge badge-state b-live" id="state">Drone 2 · Live</span></div>
     </div>
-    <p class="caption" id="cap">Data is flowing. Both screens say <strong>Live</strong>.</p>
+    <p class="caption" id="cap">Try it: cut the signal and watch the label.</p>
   </div>
 </section>
 
 <section class="wrap" aria-labelledby="s-fresh">
-  <h2 id="s-fresh">Every value says how old it is</h2>
-  <p>A frozen video or a drone that stopped reporting can look perfectly normal. So every live value carries one of five labels, worked out from one shared table of time limits.</p>
+  <h2 id="s-fresh">Five honest labels</h2>
   <div class="ladder">
-    <div class="step"><span class="badge b-live">Live</span><p>Fresh and on time.</p></div>
-    <div class="step"><span class="badge b-delayed">Delayed</span><p>Arriving, but late (over 0.75 s).</p></div>
-    <div class="step"><span class="badge b-stale">Stale</span><p>No new update for too long (e.g. 2 s for position).</p></div>
-    <div class="step"><span class="badge b-off">Disconnected</span><p>The drone or my own connection is gone.</p></div>
-    <div class="step"><span class="badge b-off">Unavailable</span><p>This value was never available.</p></div>
+    <div class="step"><span class="badge b-live">Live</span><p>on time</p></div>
+    <div class="step"><span class="badge b-delayed">Delayed</span><p>late, over 0.75 s</p></div>
+    <div class="step"><span class="badge b-stale">Stale</span><p>no update for 2 s</p></div>
+    <div class="step"><span class="badge b-off">Disconnected</span><p>source gone</p></div>
+    <div class="step"><span class="badge b-off">Unavailable</span><p>never sent</p></div>
   </div>
 </section>
 
 <section class="wrap" aria-labelledby="s-test">
-  <h2 id="s-test">How I know it works</h2>
-  <p>My tests open real browser windows, a desktop and a phone, and act as different people. They judge only what a person can see. The right answer comes from outside the app, so the app cannot grade its own homework.</p>
+  <h2 id="s-test">Tested like a real user</h2>
   <div class="loop">
-    <div class="box"><strong>Plant a bug</strong><span>Switched on with one hidden setting the tests cannot read.</span></div>
+    <div class="box"><strong>Plant a bug</strong><span>hidden switch</span></div>
     <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
-    <div class="box"><strong>Run the same tests</strong><span>Unchanged, as a user would see it.</span></div>
+    <div class="box"><strong>Real browsers</strong><span>desktop + phone, as people</span></div>
     <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
-    <div class="box"><strong>Caught, with evidence</strong><span>Each run saves logs, timings and a summary.</span></div>
+    <div class="box"><strong>Caught</strong><span>with saved evidence</span></div>
   </div>
-  <table>
-    <thead><tr><th>Bug I planted</th><th>Result</th><th>What a user would have seen</th></tr></thead>
-    <tbody id="bugs">
-      <tr><td>Stale data labelled Live</td><td class="caught">Caught</td><td>A stopped drone still says Live</td></tr>
-      <tr><td>Private message leak</td><td class="caught">Caught</td><td>A direct message shown to others</td></tr>
-      <tr><td>Closed incident still open</td><td class="caught">Caught</td><td>An old invite link still lets people in</td></tr>
-      <tr><td>Drones in the wrong place</td><td class="caught">Caught</td><td>Latitude and longitude swapped on the map</td></tr>
-      <tr><td>Late joiner misses notes</td><td class="caught">Caught</td><td>Map notes made earlier are missing</td></tr>
-      <tr><td>Frozen video labelled Live</td><td class="caught">Caught</td><td>A stuck picture looks current</td></tr>
-    </tbody>
-  </table>
+  <ul class="bugs" id="bugs">
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Stale data shown as Live</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Private message leaked</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Closed incident still open</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Drones in the wrong place</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Late joiner misses notes</li>
+    <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9"/></svg>Frozen video shown as Live</li>
+  </ul>
   <div class="facts">
-    <div class="fact"><strong>6 of 6</strong><span>planted bugs caught</span></div>
-    <div class="fact"><strong>344</strong><span>unit tests passing</span></div>
-    <div class="fact"><strong>9 of 10</strong><span>weak-network tests passing</span></div>
+    <div class="fact"><strong>6 / 6</strong><span>planted bugs caught</span></div>
+    <div class="fact"><strong>344</strong><span>unit tests</span></div>
+    <div class="fact"><strong>9 / 10</strong><span>weak-network tests</span></div>
   </div>
 </section>
 
 <section class="wrap" aria-labelledby="s-agents">
-  <h2 id="s-agents">How I built it with AI agents</h2>
-  <p>I used Claude Code with Claude Opus 5.5 agents. I split the work into small, clearly defined tasks, agreed the data contracts first so the agents could work in parallel, and checked every result myself before it was saved.</p>
-  <div class="flow" aria-label="Task order">
-    <span class="chip me">Me: plan and contracts</span><span class="chip">backend</span><span class="chip">live updates</span><span class="chip">screens</span><span class="chip">map and video</span><span class="chip">independent tests</span><span class="chip">security review</span><span class="chip me">Me: review and approve</span>
+  <h2 id="s-agents">Built with AI agents, directed by me</h2>
+  <div class="agents">
+    <span class="chip me">Me: plan + contracts</span>
+    <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
+    <div class="flow"><span class="chip">backend</span><span class="chip">live updates</span><span class="chip">screens</span><span class="chip">map + video</span><span class="chip">tests</span><span class="chip">security</span></div>
+    <svg class="arrow" viewBox="0 0 40 16" aria-hidden="true"><path d="M0 8h34M28 2l6 6-6 6" stroke="#1d2321" stroke-width="2" fill="none"/></svg>
+    <span class="chip me">Me: review + approve</span>
   </div>
-  <ul class="plain">
-    <li>I gave the agents skills with my rules: reuse existing code before writing new code, and make the smallest change that fully works.</li>
-    <li>The tests were written separately from the features, so they check meaning, not the code's own assumptions.</li>
-  </ul>
-</section>
-
-<section class="wrap" aria-labelledby="s-next">
-  <h2 id="s-next">What is not done yet</h2>
-  <ul class="plain">
-    <li>On a very slow (GPRS) phone link, the "incident closed" message arrives late. Next step: give incident events their own priority channel.</li>
-    <li>Not yet tested on a real phone, and the starter kit's own control panel is still open.</li>
-  </ul>
+  <p class="caption">Claude Code · Claude Opus 5.5 · small tasks · reuse first · smallest change</p>
 </section>
 </main>
 
-<footer class="wrap">Sarvesh Yeutkar · Live Incident Response prototype for the FlytBase assignment · All data simulated.</footer>
+<footer class="wrap">Sarvesh Yeutkar · FlytBase assignment prototype · All data simulated</footer>
 
 <script>
 (() => {
@@ -247,8 +242,8 @@ footer{padding-block:40px 64px;border-top:1px solid var(--line);color:var(--ink-
     });
     if (fault){
       const age = (now - faultAt) / 1000;
-      if (age > 10) setState('b-off','Disconnected','No word from the drone for 10 s. Both screens say <strong>Disconnected</strong>: nobody is misled.');
-      else if (age > 2) setState('b-stale','Stale · ' + age.toFixed(0) + ' s old','No new data for over 2 s. Both screens say <strong>Stale</strong> and show its age.');
+      if (age > 10) setState('b-off','Disconnected','10 s of silence: <strong>Disconnected</strong>.');
+      else if (age > 2) setState('b-stale','Stale · ' + age.toFixed(0) + ' s old','No update for 2 s: <strong>Stale</strong>, with its age.');
     }
     requestAnimationFrame(frame);
   }
@@ -256,18 +251,18 @@ footer{padding-block:40px 64px;border-top:1px solid var(--line);color:var(--ink-
     fault = !fault; btn.setAttribute('aria-pressed', fault);
     stage.classList.toggle('fault', fault);
     if (fault){ faultAt = performance.now(); btn.textContent = 'Restore the signal'; btn.classList.add('ghost');
-      setState('b-live','Live','Signal cut. Watch the label: it will not pretend the old data is current.'); }
+      setState('b-live','Live','Signal cut. Waiting for the next update…'); }
     else { btn.textContent = "Cut the drone's signal"; btn.classList.remove('ghost');
-      setState('b-live','Live','Data is flowing again. Both screens say <strong>Live</strong>.'); }
+      setState('b-live','Live','Signal back: <strong>Live</strong>.'); }
   });
   if (!reduce) requestAnimationFrame(frame);
-  else { btn.addEventListener('click', () => { if (fault) setTimeout(() => fault && setState('b-stale','Stale','No new data. Both screens say <strong>Stale</strong>.'), 2000); }); }
+  else { btn.addEventListener('click', () => { if (fault) setTimeout(() => fault && setState('b-stale','Stale','No update: <strong>Stale</strong>.'), 2000); }); }
 
   const tb = document.getElementById('bugs');
   if (reduce || tb.getBoundingClientRect().top < innerHeight) return;
   tb.classList.add('pre');
   const io = new IntersectionObserver(es => es.forEach(e => {
-    if (e.isIntersecting){ [...tb.rows].forEach((r,i) => r.style.transitionDelay = (i*120)+'ms'); tb.classList.remove('pre'); io.disconnect(); }
+    if (e.isIntersecting){ [...tb.children].forEach((r,i) => r.style.transitionDelay = (i*120)+'ms'); tb.classList.remove('pre'); io.disconnect(); }
   }), {threshold:.3});
   io.observe(tb);
 })();
